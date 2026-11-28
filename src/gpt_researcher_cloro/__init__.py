@@ -8,8 +8,9 @@ Install next to GPT Researcher (0.16.1 or later) and select a retriever by name:
     export RETRIEVER=cloro_bing          # Bing organic results
     export RETRIEVER=cloro_aimode        # Google AI Mode answer and its sources
     export RETRIEVER=cloro_bing_aimode   # Bing AI Mode answer and its sources
+    export RETRIEVER=cloro_meta_ai       # Meta AI answer and its sources
 
-The four retrievers are registered under the ``gpt_researcher.retrievers``
+The five retrievers are registered under the ``gpt_researcher.retrievers``
 entry-point group. All return ``[]`` on any failure, so one provider cannot
 stop a research run.
 """
@@ -23,8 +24,14 @@ from urllib.parse import quote_plus
 
 import requests
 
-__all__ = ["CloroAIModeSearch", "CloroBingAIModeSearch", "CloroBingSearch", "CloroSearch"]
-__version__ = "0.4.0"
+__all__ = [
+    "CloroAIModeSearch",
+    "CloroBingAIModeSearch",
+    "CloroBingSearch",
+    "CloroMetaAISearch",
+    "CloroSearch",
+]
+__version__ = "0.5.0"
 
 logger = logging.getLogger(__name__)
 
@@ -274,3 +281,17 @@ class CloroBingAIModeSearch(_AnswerSearch):
     path = "/v1/monitor/bing/aimode"
     engine = "Bing AI Mode"
     answer_url = "https://www.bing.com/copilotsearch?q="
+
+
+class CloroMetaAISearch(_AnswerSearch):
+    """Meta AI answer and its cited sources from ``POST /v1/monitor/meta-ai``.
+
+    The answer ``href`` is the Meta AI URL (``meta.ai/?q=``) for the query.
+    One request costs 6 cloro credits. Meta AI gives no answer to some
+    "best X" product prompts. cloro then returns an error, and the retriever
+    returns ``[]``.
+    """
+
+    path = "/v1/monitor/meta-ai"
+    engine = "Meta AI"
+    answer_url = "https://www.meta.ai/?q="
