@@ -1,7 +1,9 @@
 """Offline tests for the cloro GPT Researcher plugin.
 
 ``requests.post`` is replaced with a recorder, so no test touches the network.
-The fixtures are shortened copies of real cloro API responses.
+The fixtures are shortened copies of real cloro API responses, except
+meta_ai.json, which is a shortened copy of the docs example (the endpoint
+was not live when it was written).
 """
 
 import json
@@ -12,7 +14,13 @@ import pytest
 import requests
 
 import gpt_researcher_cloro as plugin
-from gpt_researcher_cloro import CloroAIModeSearch, CloroBingAIModeSearch, CloroBingSearch, CloroSearch
+from gpt_researcher_cloro import (
+    CloroAIModeSearch,
+    CloroBingAIModeSearch,
+    CloroBingSearch,
+    CloroMetaAISearch,
+    CloroSearch,
+)
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -66,6 +74,7 @@ def test_entry_points_are_registered():
     assert names["cloro_bing"] == "gpt_researcher_cloro:CloroBingSearch"
     assert names["cloro_aimode"] == "gpt_researcher_cloro:CloroAIModeSearch"
     assert names["cloro_bing_aimode"] == "gpt_researcher_cloro:CloroBingAIModeSearch"
+    assert names["cloro_meta_ai"] == "gpt_researcher_cloro:CloroMetaAISearch"
 
 
 def test_gpt_researcher_resolves_plugin_names():
@@ -74,6 +83,7 @@ def test_gpt_researcher_resolves_plugin_names():
     assert retriever.get_retriever("cloro_bing") is CloroBingSearch
     assert retriever.get_retriever("cloro_aimode") is CloroAIModeSearch
     assert retriever.get_retriever("cloro_bing_aimode") is CloroBingAIModeSearch
+    assert retriever.get_retriever("cloro_meta_ai") is CloroMetaAISearch
 
 
 # Google retriever
@@ -286,17 +296,55 @@ def test_bing_aimode_respects_max_results(post):
     assert len(CloroBingAIModeSearch("q").search(max_results=2)) == 2
 
 
+# Meta AI retriever
+
+
+def test_meta_ai_request(post):
+    post.state["resp"] = _Resp(_load("meta_ai.json"))
+    CloroMetaAISearch("which crm do small agencies use most").search()
+    call = post.calls[0]
+    assert call["url"] == "https://api.cloro.dev/v1/monitor/meta-ai"
+    assert call["json"] == {
+        "prompt": "which crm do small agencies use most",
+        "country": "US",
+        "include": {"markdown": True},
+    }
+
+
+def test_meta_ai_answer_first_then_sources(post):
+    payload = _load("meta_ai.json")
+    post.state["resp"] = _Resp(payload)
+    results = CloroMetaAISearch("crm for agencies").search(max_results=10)
+    answer, sources = results[0], results[1:]
+    assert answer["title"] == "Meta AI: crm for agencies"
+    assert answer["href"] == "https://www.meta.ai/?q=crm+for+agencies"
+    assert answer["raw_content"].startswith("Meta AI answer to: crm for agencies")
+    assert payload["result"]["markdown"] in answer["raw_content"]
+    assert [s["href"] for s in sources] == [s["url"] for s in payload["result"]["sources"]]
+    assert all("raw_content" not in s for s in sources)
+    assert CloroMetaAISearch.requires_scraping is False
+
+
+def test_meta_ai_respects_max_results(post):
+    post.state["resp"] = _Resp(_load("meta_ai.json"))
+    assert len(CloroMetaAISearch("q").search(max_results=2)) == 2
+
+
 # Failures return []
 
 
-@pytest.mark.parametrize("cls", [CloroSearch, CloroBingSearch, CloroAIModeSearch, CloroBingAIModeSearch])
+@pytest.mark.parametrize(
+    "cls", [CloroSearch, CloroBingSearch, CloroAIModeSearch, CloroBingAIModeSearch, CloroMetaAISearch]
+)
 def test_missing_key_returns_empty_without_request(post, monkeypatch, cls):
     monkeypatch.delenv("CLORO_API_KEY")
     assert cls("q").search() == []
     assert post.calls == []
 
 
-@pytest.mark.parametrize("cls", [CloroSearch, CloroBingSearch, CloroAIModeSearch, CloroBingAIModeSearch])
+@pytest.mark.parametrize(
+    "cls", [CloroSearch, CloroBingSearch, CloroAIModeSearch, CloroBingAIModeSearch, CloroMetaAISearch]
+)
 @pytest.mark.parametrize(
     "resp",
     [

@@ -4,14 +4,14 @@ build-backend = "hatchling.build"
 
 [project]
 name = "gpt-researcher-cloro"
-version = "0.4.0"
-description = "cloro retrievers for GPT Researcher: Google and Bing results, and Google AI Mode and Bing AI Mode answers with sources."
+version = "0.5.0"
+description = "cloro retrievers for GPT Researcher: Google and Bing results, and Google AI Mode, Bing AI Mode and Meta AI answers with sources."
 authors = [{ name = "cloro", email = "support@cloro.dev" }]
 requires-python = ">=3.12"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-keywords = ["gpt-researcher", "retriever", "cloro", "google", "ai-mode", "bing", "web-search"]
+keywords = ["gpt-researcher", "retriever", "cloro", "google", "ai-mode", "bing", "meta-ai", "web-search"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "License :: OSI Approved :: MIT License",
@@ -29,6 +29,7 @@ cloro = "gpt_researcher_cloro:CloroSearch"
 cloro_bing = "gpt_researcher_cloro:CloroBingSearch"
 cloro_aimode = "gpt_researcher_cloro:CloroAIModeSearch"
 cloro_bing_aimode = "gpt_researcher_cloro:CloroBingAIModeSearch"
+cloro_meta_ai = "gpt_researcher_cloro:CloroMetaAISearch"
 
 [project.urls]
 Homepage = "https://cloro.dev/?utm_source=gpt-researcher-cloro&utm_medium=byok"

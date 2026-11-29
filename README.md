@@ -1,7 +1,7 @@
 # gpt-researcher-cloro
 
 [cloro](https://cloro.dev/?utm_source=gpt-researcher-cloro&utm_medium=byok) retrievers for
-[GPT Researcher](https://github.com/assafelovic/gpt-researcher). The package adds four retrievers:
+[GPT Researcher](https://github.com/assafelovic/gpt-researcher). The package adds five retrievers:
 
 | `RETRIEVER` | cloro endpoint | Returns | Credits per search |
 |---|---|---|--:|
@@ -9,6 +9,7 @@
 | `cloro_bing` | `POST /v1/monitor/bing` | Bing organic results (one page per search) | 5 |
 | `cloro_aimode` | `POST /v1/monitor/aimode` | The Google AI Mode answer, then the sources it cites | 6 |
 | `cloro_bing_aimode` | `POST /v1/monitor/bing/aimode` | The Bing AI Mode answer, then the sources it cites | 6 |
+| `cloro_meta_ai` | `POST /v1/monitor/meta-ai` | The Meta AI answer, then the sources it cites | 6 |
 
 GPT Researcher (0.16.1 or later) finds the retrievers through the `gpt_researcher.retrievers`
 entry point. You do not change GPT Researcher.
@@ -22,7 +23,7 @@ entry point. You do not change GPT Researcher.
 ```bash
 pip install gpt-researcher-cloro
 export CLORO_API_KEY="your-cloro-key"
-export RETRIEVER=cloro            # or cloro_bing, cloro_aimode, cloro_bing_aimode, or cloro,cloro_aimode
+export RETRIEVER=cloro            # or cloro_bing, cloro_aimode, cloro_bing_aimode, cloro_meta_ai, or cloro,cloro_aimode
 ```
 
 You can combine the retrievers with built-in retrievers, for example `RETRIEVER=cloro_aimode,arxiv`.
@@ -32,7 +33,7 @@ You can combine the retrievers with built-in retrievers, for example `RETRIEVER=
 | Variable | Default | Purpose |
 |---|---|---|
 | `CLORO_API_KEY` | unset | Required. Sent as `Authorization: Bearer <key>`. |
-| `CLORO_COUNTRY` | `US` | ISO 3166-1 alpha-2 country code for the engine location. Bing and Bing AI Mode accept all countries except CN, KR and RU. |
+| `CLORO_COUNTRY` | `US` | ISO 3166-1 alpha-2 country code for the engine location. Bing and Bing AI Mode accept all countries except CN, KR and RU. Meta AI accepts all countries except CN and RU. |
 | `CLORO_INCLUDE_ADS` | `false` | Set it to `true` to add the ads on the page to the results of `cloro` and `cloro_bing`. The ads cost no more credits. |
 
 ## Behaviour
@@ -87,11 +88,21 @@ You can combine the retrievers with built-in retrievers, for example `RETRIEVER=
   gives `[]`. GPT Researcher sub-queries are short, so this limit applies only to a very long query.
 - The request timeout is 180 seconds.
 
+`cloro_meta_ai`:
+
+- The same result shape as `cloro_aimode`. The first result is the Meta AI answer (Markdown) under
+  `raw_content`. Its `href` is the Meta AI URL for the query (`https://www.meta.ai/?q=...`). The next
+  results are the sources that Meta AI found for the answer.
+- The prompt can have a maximum of 10,000 characters.
+- Meta AI gives no answer to some "best X" product prompts. cloro returns an error for those prompts,
+  and the retriever gives `[]`. A retry does not help.
+- The request timeout is 180 seconds.
+
 All retrievers:
 
 - Each search is one cloro request. With the default `MAX_ITERATIONS=3`, a `research_report` makes
   5 searches per retriever (1 initial search, 3 sub-queries and the original query). That is 25 credits
-  with `cloro` or `cloro_bing`, and 30 credits with `cloro_aimode` or `cloro_bing_aimode`. Other report types can make more searches.
+  with `cloro` or `cloro_bing`, and 30 credits with `cloro_aimode`, `cloro_bing_aimode` or `cloro_meta_ai`. Other report types can make more searches.
 - A missing key, a network error, an HTTP error (for example `INSUFFICIENT_CREDITS`) or a response that
   cannot be read is logged and gives `[]`. One failed provider does not stop a research run.
 
