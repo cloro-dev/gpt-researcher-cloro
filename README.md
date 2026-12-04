@@ -17,7 +17,7 @@ entry point. You do not change GPT Researcher.
 ## Setup
 
 1. Get an API key at [dashboard.cloro.dev](https://dashboard.cloro.dev/api-keys?utm_source=gpt-researcher-cloro&utm_medium=byok).
-   The free plan includes 500 credits each month.
+   The free plan includes up to 3,000 credits a month.
 2. Install the package in the same Python environment as GPT Researcher:
 
 ```bash
