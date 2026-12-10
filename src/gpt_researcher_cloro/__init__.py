@@ -70,7 +70,7 @@ def _post(path: str, payload: dict[str, Any], api_key: str, timeout: int) -> dic
     """Send one request to the cloro API. Return ``result``, or None on any failure."""
     if not api_key:
         logger.error(
-            "cloro: CLORO_API_KEY is not set. Get a key at https://dashboard.cloro.dev/api-keys?utm_source=gpt-researcher-cloro&utm_medium=byok"
+            "cloro: CLORO_API_KEY is not set. Get a key at https://dashboard.cloro.com/api-keys?utm_source=gpt-researcher-cloro&utm_medium=byok"
         )
         return None
     try:

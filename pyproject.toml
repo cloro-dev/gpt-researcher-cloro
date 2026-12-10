@@ -32,8 +32,8 @@ cloro_bing_aimode = "gpt_researcher_cloro:CloroBingAIModeSearch"
 cloro_meta_ai = "gpt_researcher_cloro:CloroMetaAISearch"
 
 [project.urls]
-Homepage = "https://cloro.dev/?utm_source=gpt-researcher-cloro&utm_medium=byok"
-Documentation = "https://cloro.dev/docs/?utm_source=gpt-researcher-cloro&utm_medium=byok"
+Homepage = "https://cloro.com/?utm_source=gpt-researcher-cloro&utm_medium=byok"
+Documentation = "https://cloro.com/docs/?utm_source=gpt-researcher-cloro&utm_medium=byok"
 Repository = "https://github.com/cloro-dev/gpt-researcher-cloro"
 Issues = "https://github.com/cloro-dev/gpt-researcher-cloro/issues"
 
